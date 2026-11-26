@@ -1,5 +1,5 @@
 ---
-description: "创建新项目时，生成 Vue 3 + TypeScript + Vite 项目骨架（内置 Router/MSW/Storybook/ESLint/Prettier/Vitest/auto-import/多环境构建），支持选择端适配、UI 库与图标库"
+description: "创建新项目时，生成 Vue 3 + TypeScript + Vite 项目骨架（内置 Router/MSW/ESLint/Prettier/Vitest/auto-import/多环境构建），支持选择端适配；Web 端固定 Element Plus，不预装图标库"
 disable-model-invocation: true
 allowed-tools: Bash, Read, Write, Edit
 ---
@@ -8,7 +8,7 @@ allowed-tools: Bash, Read, Write, Edit
 
 在当前目录生成一个 Vue 3 项目骨架。以文本对话收集用户选择，然后调用生成脚本。
 
-骨架**内置**（无需询问）：Vue Router、MSW、ESLint、Prettier、Vitest、unplugin-auto-import、unplugin-vue-components、Tailwind CSS + SCSS、Pinia、日/夜主题、Storybook（MSW + 主题切换贯通）、多环境构建（dev/test/prod）。
+骨架**内置**（无需询问）：Vue Router、MSW、ESLint、Prettier、Vitest、unplugin-auto-import、unplugin-vue-components、Tailwind CSS + SCSS、Pinia、日/夜主题、多环境构建（dev/test/prod）。
 
 ## 用法
 
@@ -16,79 +16,57 @@ allowed-tools: Bash, Read, Write, Edit
 /create-vue [project-name]
 ```
 
-- 带 `project-name`（如 `/create-vue vue3`）：在当前目录创建同名子目录并在其中生成项目；**若当前目录已存在同名文件或文件夹，直接结束创建并提示用户**。
+- 带 `project-name`（如 `/create-vue vue3`）：在当前目录创建同名子目录并在其中生成项目；**若已有同名文件夹，提示用户是否覆盖；若已有同名文件，直接结束创建并提示用户**。
 - 不带 `project-name`：在当前目录直接生成（见步骤 1 的目录检查）。
 
 ## 执行步骤
 
 1. **检查目录状态**：
-   - 若命令带了项目名：用 Bash 执行 `ls -la <project-name>` 检查同名文件/文件夹是否已存在。已存在则提示用户「当前目录已存在名为 `<project-name>` 的文件或文件夹，创建已取消」并**直接结束**。
+   - 若命令带了项目名：用 Bash 执行 `ls -la <project-name>` 检查同名文件/文件夹是否已存在：
+     - 同名文件夹：提示用户「当前目录已存在名为 `<project-name>` 的文件夹，覆盖将删除该文件夹及其全部内容，是否继续？」并等待回复。用户确认后继续，生成时追加 `--force`；用户拒绝则结束创建。
+     - 同名文件：提示用户「当前目录已存在名为 `<project-name>` 的文件，创建已取消」并**直接结束**。
    - 若没带项目名：用 Bash 执行 `ls -la` 查看当前目录。若目录非空（除 `README.md` 外），向用户说明情况并等待用户决定是否继续。
 
 2. **询问端适配**：以文本向用户提问（二选一），格式如下：
 
    > 目标端是？
-   > 1. 仅 Web 端 —— 不生成平台适配层与响应式方案，业务代码直接使用所选 UI 库
-   > 2. 双端适配（桌面 + 移动 H5）—— 容器查询响应式 + platform 基础组件 + useDialog / toast，锁定 UI 库为 Element Plus + Vant，并默认安装 `@element-plus/icons-vue`
+   > 1. 仅 Web 端 —— 不生成平台适配层与响应式方案，业务代码直接使用 Element Plus
+   > 2. 双端适配（桌面 + 移动 H5）—— 容器查询响应式 + platform 基础组件 + useDialog / toast，锁定 UI 库为 Element Plus + Vant
    >
    > 直接回复序号或名称即可。
 
    等待用户回复后进入步骤 3。用户未作答或回复模糊时，按「仅 Web 端」处理并说明。
 
-3. **询问 UI 库与图标库**：以文本一次性提出两个问题（编号列出选项并标注推荐），格式如下：
-
-   > **Q1 目标 UI 库是？**（仅 Web 端时提问；双端适配跳过）
-   > 1. Element Plus（推荐）
-   > 2. Ant Design Vue
-   > 3. 其他（不预装）
-   >
-   > 选 Element Plus / Ant Design Vue 会自动加载各自官方图标库 `@element-plus/icons-vue` / `@ant-design/icons-vue`。
-   >
-   > **Q2 图标库是？**
-   > 1. FontAwesome（推荐）
-   > 2. Iconify
-   > 3. 其他（不预装）
-   >
-   > 可一起回复，如「1 + 1」；只答一部分时，未答的按推荐项处理并说明。
-
-   等待用户回复。用户未作答或回复模糊时，全部按推荐项处理并说明。
-
-4. **解析选项**：映射为：
+3. **解析选项**：映射为：
    - `dualPlatform`: 布尔值（选择「双端适配」为 `true`）
-   - `uiLibrary`: 字符串（双端适配时由脚本自动锁定，无需传有效值）
-   - `iconLibrary`: 字符串
+   - `uiLibrary`: 固定为 `element-plus`（双端适配时由脚本自动锁定为 Element Plus + Vant）
+   - `iconLibrary`: 固定为 `other`，不预装图标库
 
-5. **向用户确认**：以文本形式列出解析后的配置，例如：
-   "将生成以下配置：端适配 [仅 Web 端]，UI 库 [Element Plus]，图标库 [FontAwesome]。内置 Vue Router / MSW / ESLint / Prettier / Vitest / auto-import。确认请回复 y，修改请直接说明。"
+4. **向用户确认**：以文本形式列出解析后的配置，例如：
+   "将生成以下配置：端适配 [仅 Web 端]，UI 库 [Element Plus]，图标库 [不预装]。内置 Vue Router / MSW / ESLint / Prettier / Vitest / auto-import。确认请回复 y，修改请直接说明。"
 
-6. **生成项目**：用户确认后，调用 Bash：
+5. **生成项目**：用户确认后，调用 Bash：
 
    ```bash
-   node ~/.agents/skills/create-vue/index.js [project-name] --options '<json>'
+   node ~/.agents/skills/create-vue/index.js [project-name] --options '<json>' [--force]
    ```
 
-   其中 `[project-name]` 为步骤 1 中用户给出的项目名（未提供则省略），`<json>` 是步骤 4 构造的 JSON 字符串。重名拦截由脚本自动完成。
+   其中 `[project-name]` 为步骤 1 中用户给出的项目名（未提供则省略），`<json>` 是步骤 3 构造的 JSON 字符串。仅当用户已确认覆盖同名文件夹时追加 `--force`；脚本会在生成前删除该文件夹。同名文件及未获确认的同名文件夹仍由脚本拦截。
 
-7. **报告结果**：生成完成后告知用户项目骨架已生成（含 `AGENTS.md` 约定文件、`.storybook/` 配置与多环境 `.env`），并提示手动执行 `npm install` 与 `npm run dev`（另可用 `npm run storybook` 启动组件开发环境）。
-   - `package.json` 已内置 `postinstall` 脚本（`msw init public/ --save`），执行 `npm install` 后自动生成 `public/mockServiceWorker.js`，避免开发环境出现"应用启动失败"。
+6. **报告结果**：生成完成后告知用户项目骨架已生成（含 `AGENTS.md` 规则清单、`.claude/rules/` 强制规范与多环境 `.env`），并提示手动执行 `npm install` 与 `npm run dev`。
+   - `package.json` 已内置 `postinstall` 脚本（`msw init public/ --save`），执行 `npm install` 后自动生成 `public/mockServiceWorker.js`，避免开发环境出现「应用启动失败」。
+   - 开发环境的 MSW worker 启动失败时，应用会输出警告并继续使用真实接口，不会因 Mock 启动失败而白屏。
+   - `docs/agents/domain.md` 提供领域文档指引；`GLOSSARY.md` 与 ADR 在产生实际术语或决策时按需创建，不预置空文件。
 
 ## 选项 JSON 示例
+
+仅 Web 端：
 
 ```json
 {
   "dualPlatform": false,
   "uiLibrary": "element-plus",
-  "iconLibrary": "fontawesome"
-}
-```
-
-仅 Web 端 + Ant Design Vue + Iconify 示例：
-
-```json
-{
-  "dualPlatform": false,
-  "uiLibrary": "ant-design-vue",
-  "iconLibrary": "iconify"
+  "iconLibrary": "other"
 }
 ```
 
@@ -97,8 +75,8 @@ allowed-tools: Bash, Read, Write, Edit
 ```json
 {
   "dualPlatform": true,
-  "uiLibrary": "other",
-  "iconLibrary": "fontawesome"
+  "uiLibrary": "element-plus",
+  "iconLibrary": "other"
 }
 ```
 
@@ -109,18 +87,14 @@ allowed-tools: Bash, Read, Write, Edit
 | 端适配 | 仅 Web 端 | `dualPlatform: false` |
 | 端适配 | 双端适配（桌面 + 移动 H5） | `dualPlatform: true` |
 | UI 库 | Element Plus | `element-plus` |
-| UI 库 | Ant Design Vue | `ant-design-vue` |
-| UI 库 | 其他 | `other` |
-| 图标库 | FontAwesome | `fontawesome` |
-| 图标库 | Iconify | `iconify` |
-| 图标库 | 其他 | `other` |
+| 图标库 | 不预装 | `iconLibrary: other` |
 
 ## 模板结构
 
 ```
 skills/create-vue/template/
-├── base/                  # 必选核心（含全部内置插件、.storybook/、多环境 .env、示例 story）
-└── dual-platform/         # 双端适配附加文件（platform 组件 / usePlatform / useDialog / toast / HomeView 与 Button story 覆盖）
+├── base/                  # 必选核心（含内置插件、.claude/rules/、领域文档指引与多环境 .env）
+└── dual-platform/         # 双端适配附加文件（platform 组件（含 Icon）/ usePlatform / useDialog / toast / HomeView 覆盖）
 ```
 
 `vite.config.ts`、`vitest.config.ts`、`AGENTS.md` 由 `lib/generate.js` 按选项动态生成；不选双端适配时会自动移除 `@tailwindcss/container-queries` 依赖与 tailwind 插件配置，选双端适配时 `vite.config.ts` 会额外启用 basic-ssl（仅 dev serve 生效）。

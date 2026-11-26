@@ -1,0 +1,37 @@
+:root {
+  color-scheme: light;
+  --app-color-background: #ffffff;
+  --app-color-surface: #f7f8fa;
+  --app-color-surface-elevated: #ffffff;
+  --app-color-foreground: #323233;
+  --app-color-muted: #eef1f5;
+  --app-color-muted-foreground: #6b7280;
+  --app-color-primary: #1989fa;
+  --app-color-primary-foreground: #ffffff;
+  --app-color-on-dark: #ffffff;
+  --app-color-border: #e5e7eb;
+  --app-color-border-strong: #d1d5db;
+  --app-color-success: #07c160;
+  --app-color-danger: #ee0a24;
+  --app-color-warning: #ed6a0c;
+  --app-color-overlay: #000000;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --app-color-background: #111827;
+  --app-color-surface: #1f2937;
+  --app-color-surface-elevated: #374151;
+  --app-color-foreground: #f3f4f6;
+  --app-color-muted: #293548;
+  --app-color-muted-foreground: #9ca3af;
+  --app-color-primary: #60a5fa;
+  --app-color-primary-foreground: #111827;
+  --app-color-on-dark: #ffffff;
+  --app-color-border: #374151;
+  --app-color-border-strong: #4b5563;
+  --app-color-success: #4ade80;
+  --app-color-danger: #f87171;
+  --app-color-warning: #fbbf24;
+  --app-color-overlay: #000000;
+}

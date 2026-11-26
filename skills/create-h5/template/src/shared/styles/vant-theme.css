@@ -1,0 +1,71 @@
+/* 将 Vant 色板映射到应用语义 token，使所有组件随 .dark 统一切换。 */
+/* Vant 官方建议使用 :root:root 提权，避免依赖不可控的样式引入顺序。 */
+:root:root {
+  /* 常量色板：固定反白色不能与可切换的表面色或品牌色前景混用。 */
+  --van-black: var(--app-color-overlay);
+  --van-white: var(--app-color-on-dark);
+
+  /* 灰阶按使用场景映射，而不是按明暗顺序机械映射。 */
+  --van-gray-1: var(--app-color-background);
+  --van-gray-2: var(--app-color-muted);
+  --van-gray-3: var(--app-color-border);
+  --van-gray-4: var(--app-color-border-strong);
+  --van-gray-5: var(--app-color-muted-foreground);
+  --van-gray-6: var(--app-color-muted-foreground);
+  --van-gray-7: var(--app-color-muted-foreground);
+  --van-gray-8: var(--app-color-foreground);
+
+  /* 语义色 */
+  --van-primary-color: var(--app-color-primary);
+  --van-success-color: var(--app-color-success);
+  --van-danger-color: var(--app-color-danger);
+  --van-warning-color: var(--app-color-warning);
+
+  /* 文字 */
+  --van-text-color: var(--app-color-foreground);
+  --van-text-color-2: var(--app-color-muted-foreground);
+  --van-text-color-3: var(--app-color-muted-foreground);
+
+  /* 品牌色背景上的前景需要根据品牌色明暗切换。 */
+  --van-button-primary-color: var(--app-color-primary-foreground);
+  --van-button-success-color: var(--app-color-primary-foreground);
+  --van-button-danger-color: var(--app-color-primary-foreground);
+  --van-button-warning-color: var(--app-color-primary-foreground);
+  --van-tag-text-color: var(--app-color-primary-foreground);
+
+  /* 交互、背景和边框 */
+  --van-active-color: var(--app-color-muted);
+  --van-background: var(--app-color-background);
+  --van-background-2: var(--app-color-surface);
+  --van-background-3: var(--app-color-surface-elevated);
+  --van-border-color: var(--app-color-border);
+}
+
+:root:root.dark {
+  /* 补齐 Vant 原生暗色主题中的组件专用变量。 */
+  --van-button-plain-background: transparent;
+  --van-switch-background: color-mix(in srgb, var(--app-color-muted-foreground) 32%, transparent);
+  --van-picker-loading-mask-color: color-mix(in srgb, var(--app-color-overlay) 60%, transparent);
+  --van-picker-mask-color:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--app-color-overlay) 60%, transparent),
+      color-mix(in srgb, var(--app-color-overlay) 10%, transparent)
+    ),
+    linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--app-color-overlay) 60%, transparent),
+      color-mix(in srgb, var(--app-color-overlay) 10%, transparent)
+    );
+  --van-calendar-month-mark-color: color-mix(in srgb, var(--app-color-muted-foreground) 20%, transparent);
+}
+
+/* Toast 元素自身覆盖 Popup 背景，避免按需加载顺序导致背景被覆盖。 */
+.van-toast {
+  --van-popup-background: var(--van-toast-background);
+}
+
+/* Radio 勾选图标没有独立颜色变量，需与暗色品牌色前景保持一致。 */
+:root:root.dark .van-radio__icon--checked .van-icon {
+  color: var(--app-color-primary-foreground);
+}

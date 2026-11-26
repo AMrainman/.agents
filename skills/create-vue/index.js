@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync } from 'fs'
+import { existsSync, rmSync, statSync } from 'fs'
 import { join, resolve } from 'path'
 import { generateProject } from './lib/generate.js'
 
@@ -37,17 +37,24 @@ function main() {
 
   const targetDir = projectName ? resolve(process.cwd(), projectName) : process.cwd()
 
-  if (projectName && existsSync(targetDir)) {
-    console.error(`当前目录已存在名为 ${projectName} 的文件或文件夹，创建已取消`)
-    process.exit(1)
-  }
-
   if (!options) {
     console.error('请通过 --options 传入生成选项，例如：')
     console.error(
-      `node index.js my-app --options '{"dualPlatform":false,"uiLibrary":"element-plus","iconLibrary":"fontawesome"}'`
+      `node index.js my-app --options '{"dualPlatform":false,"uiLibrary":"element-plus","iconLibrary":"other"}'`
     )
     process.exit(1)
+  }
+
+  if (projectName && existsSync(targetDir)) {
+    if (!statSync(targetDir).isDirectory()) {
+      console.error(`当前目录已存在名为 ${projectName} 的文件，创建已取消`)
+      process.exit(1)
+    }
+    if (!process.argv.includes('--force')) {
+      console.error(`当前目录已存在名为 ${projectName} 的文件夹，请确认是否覆盖；确认后追加 --force 生成`)
+      process.exit(1)
+    }
+    rmSync(targetDir, { recursive: true, force: true })
   }
 
   console.log(`正在生成项目...${projectName ? `（目录：${projectName}）` : ''}`)

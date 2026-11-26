@@ -3,7 +3,7 @@ import ThemeToggle from '@/shared/components/ThemeToggle.vue'
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col bg-background text-text">
+  <div data-module="default-layout" class="flex min-h-screen flex-col bg-background text-text">
     <header class="border-b border-border bg-surface">
       <nav class="mx-auto flex w-full max-w-5xl items-center gap-6 px-4 py-3">
         <RouterLink to="/" class="text-sm font-medium text-text-secondary hover:text-text" active-class="text-primary">

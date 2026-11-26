@@ -1,5 +1,4 @@
 import { ElMessageBox } from 'element-plus'
-import { WarningFilled } from '@element-plus/icons-vue'
 import { showConfirmDialog, closeDialog } from 'vant'
 import 'element-plus/theme-chalk/el-message-box.css'
 import 'vant/lib/dialog/style'
@@ -14,7 +13,7 @@ export interface DialogOptions {
   cancelText?: string
   confirmText?: string
   showCancel?: boolean
-  /** 危险操作（删除 / 取消 / 结束等）：确认按钮红色；桌面端另附 WarningFilled 红色警示图标（移动端函数式 API 无图标能力，放弃） */
+  /** 危险操作（删除 / 取消 / 结束等）：确认按钮显示为红色 */
   danger?: boolean
   beforeConfirm?: () => boolean | Promise<boolean | void> | void
 }
@@ -33,7 +32,7 @@ function openDesktopDialog(options: DialogOptions): Promise<'confirm'> {
       closeOnPressEscape: false,
       dangerouslyUseHTMLString: !!options.htmlContent,
       ...(options.danger
-        ? { icon: WarningFilled, confirmButtonClass: 'el-button--danger', customClass: 'app-dialog--danger' }
+        ? { confirmButtonClass: 'el-button--danger', customClass: 'app-dialog--danger' }
         : {}),
       beforeClose: async (action: 'confirm' | 'cancel' | 'close', instance, done) => {
         if (action === 'confirm') {

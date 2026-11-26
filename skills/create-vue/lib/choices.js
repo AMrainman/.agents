@@ -40,15 +40,13 @@ export const UI_RESOLVER_TEST_CALLS = {
   vant: 'VantResolver()',
 }
 
-// UI 库依赖（dependencies）；element-plus / ant-design-vue 自动携带各自官方图标库
+// UI 库依赖（dependencies），不自动携带图标库
 export const UI_LIBRARY_DEPS = {
   'element-plus': {
     'element-plus': '^2.14.4',
-    '@element-plus/icons-vue': '^2.3.2',
   },
   'ant-design-vue': {
     'ant-design-vue': '^4.2.6',
-    '@ant-design/icons-vue': '^7.0.1',
   },
   vant: {
     vant: '^4.9.0',

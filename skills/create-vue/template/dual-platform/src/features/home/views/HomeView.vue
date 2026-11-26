@@ -36,7 +36,7 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-5xl flex-col px-4 py-6">
+  <div data-module="home-view" class="mx-auto flex w-full max-w-5xl flex-col px-4 py-6">
     <h1 class="mb-4 text-2xl font-bold text-text">首页</h1>
     <p class="text-text-secondary">欢迎来到 Vue 项目骨架（桌面 / 移动 H5 双端）。</p>
     <p class="mt-2 text-sm text-text-muted">

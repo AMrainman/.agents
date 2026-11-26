@@ -35,7 +35,7 @@ export async function generateProject(targetDir, options) {
   copyBase(targetDir)
   patchPackageJson(targetDir, { dual, uiLibraries, iconLibrary })
   patchTailwindConfig(targetDir, { dual })
-  patchEslintConfig(targetDir, { dual })
+  patchEslintConfig(targetDir, { dual, uiLibraries })
   patchStylesIndex(targetDir, { uiLibraries })
   generateViteConfig(targetDir, { dual, uiLibraries })
   generateVitestConfig(targetDir, { uiLibraries })
@@ -123,12 +123,20 @@ const DUAL_ESLINT_BLOCK = `
     },
   },`
 
-function patchEslintConfig(targetDir, { dual }) {
+const UI_ESLINT_COMPONENT_PATTERNS = {
+  'element-plus': ["'^El[A-Z]'", "'^el-'"],
+  vant: ["'^Van[A-Z]'", "'^van-'"],
+  'ant-design-vue': ["'^A[A-Z]'", "'^a-'"],
+}
+
+function patchEslintConfig(targetDir, { dual, uiLibraries }) {
   const configPath = join(targetDir, 'eslint.config.js')
   const content = readFileSync(configPath, 'utf-8')
+  const uiPatterns = uiLibraries.flatMap(ui => UI_ESLINT_COMPONENT_PATTERNS[ui] || [])
+  const withUiPatterns = content.replace('[/* __UI_COMPONENT_PATTERNS__ */]', `[${uiPatterns.join(', ')}]`)
   const replaced = dual
-    ? content.replace('  // __DUAL_RESTRICT_IMPORTS__', DUAL_ESLINT_BLOCK)
-    : content.replace('\n  // __DUAL_RESTRICT_IMPORTS__', '')
+    ? withUiPatterns.replace('  // __DUAL_RESTRICT_IMPORTS__', DUAL_ESLINT_BLOCK)
+    : withUiPatterns.replace('\n  // __DUAL_RESTRICT_IMPORTS__', '')
   writeFileSync(configPath, replaced)
 }
 
@@ -247,10 +255,10 @@ function generateVitestConfig(targetDir, { uiLibraries }) {
     "import { resolve } from 'path'",
     "import { defineConfig } from 'vitest/config'",
     "import vue from '@vitejs/plugin-vue'",
+    "import Components from 'unplugin-vue-components/vite'",
   ]
-  if (hasUi) {
-    imports.push("import Components from 'unplugin-vue-components/vite'")
-    const resolverImports = uiLibraries.map(ui => UI_RESOLVER_IMPORTS[ui]).filter(Boolean)
+  const resolverImports = uiLibraries.map(ui => UI_RESOLVER_IMPORTS[ui]).filter(Boolean)
+  if (resolverImports.length) {
     imports.push(`import { ${resolverImports.join(', ')} } from 'unplugin-vue-components/resolvers'`)
   }
 
@@ -278,17 +286,14 @@ const cssIgnorePlugin = {
 }
 `
 
-  const plugins = hasUi
-    ? `    vue(),
-    cssIgnorePlugin,
-    // 测试内渲染真实的 UI 库组件（不启用 AutoImport，避免注入 import 竞争 <script setup> 宏编译；
-    // 组件需显式 import vue api）
+  const plugins = `    vue(),${hasUi ? '\n    cssIgnorePlugin,' : ''}
+    // 与 Vite 开发端一致解析共享组件；不启用 AutoImport，避免注入 import 竞争 <script setup> 宏编译。
     Components({
+      dirs: ['src/shared/components'],
       resolvers: [${resolvers.join(', ')}],
       // 不生成 dts；类型声明由 vite.config 生成的 src/components.d.ts 提供
       dts: false,
     }),`
-    : '    vue(),'
 
   const content = `${imports.join('\n')}
 ${hasUi ? cssIgnorePlugin : ''}
@@ -323,7 +328,7 @@ ${plugins}
 
 function generateAgentsMd(targetDir, { dual, uiLibraries, iconLibrary }) {
   const stack = [
-    'Vue 3 + Pinia + TypeScript + Vite + Tailwind CSS + SCSS + Vue Router + MSW + Storybook + ESLint + Prettier + Vitest',
+    'Vue 3 + Pinia + TypeScript + Vite + Tailwind CSS + SCSS + Vue Router + MSW + ESLint + Prettier + Vitest',
     ...uiLibraries.map(ui => UI_LIBRARY_NAMES[ui]),
     ...(iconLibrary ? [ICON_LIBRARY_NAMES[iconLibrary]] : []),
   ].join(' + ')
@@ -337,12 +342,23 @@ function generateAgentsMd(targetDir, { dual, uiLibraries, iconLibrary }) {
     '',
     `基于 ${stack} 的项目骨架${dual ? '（桌面 / 移动 H5 双端）' : '（仅 Web 端）'}。`,
     '',
+    '## 强制规则（修改 src 前必读）',
+    '',
+    '以下文档均为本项目的强制规范。修改 `src` 下代码前，必须读取与任务相关的规则；即使当前工具不支持自动加载 `.claude/rules`，也必须按此清单手动读取并遵守。',
+    '',
+    '- `.claude/rules/container-design.md` — 容器查询、容器断点及视口断点使用限制；新增或修改组件样式、响应式布局时阅读。',
+    '- `.claude/rules/icon-usage.md` — 图标库选型、尺寸规范及内联 SVG 限制；新增或修改图标时阅读。',
+    '- `.claude/rules/source-location.md` — 使用 `data-module` 标识关键模块根元素；新增或修改视图、布局、复杂业务组件及独立业务区块时阅读。',
+    '- `.claude/rules/view-colocation.md` — 视图就近目录化、自治弹窗职责、命名及测试位置；新增、拆分或移动 `src/features` 下的视图与页面私有组件时阅读。',
+    '',
+    '新增 `.claude/rules/*.md` 文档时，必须同步在本清单中显式声明。',
+    '',
     '## 常用命令',
     '',
     '```bash',
     'npm run dev',
     'npm run type-check',
-    'npm run build          # 等价于 build:prod',
+    'npm run build          # 类型检查 + 生产构建',
     'npm run build:dev      # 加载 .env.development',
     'npm run build:test     # 加载 .env.test',
     'npm run build:prod     # 加载 .env.production',
@@ -350,9 +366,13 @@ function generateAgentsMd(targetDir, { dual, uiLibraries, iconLibrary }) {
     'npm run lint',
     'npm run lint:fix',
     'npm run format',
-    'npm run storybook      # 组件开发环境（端口 6006）',
-    'npm run build-storybook',
     '```',
+    '',
+    '### 测试成本纪律',
+    '',
+    '- 全量 `npm run test` 只作收尾验收，不用于迭代验证；执行时需给足 timeout（或按目录分批跑）。',
+    '- 迭代期只跑本次改动的 spec 文件：`npx vitest run <改动文件的 spec 路径>`（如 `npx vitest run src/shared/components/__tests__/ThemeToggle.spec.ts`），多处同区改动可直接给目录。',
+    '- `npm run type-check` 与测试可并行发出，不要串行等待。',
     '',
     '## 目录结构',
     '',
@@ -362,116 +382,31 @@ function generateAgentsMd(targetDir, { dual, uiLibraries, iconLibrary }) {
     '- `src/shared/` — 跨功能复用的组件、组合式函数、store、常量、类型、工具与样式',
     ...(dual ? ['- `src/shared/components/platform/` — 双端自适应基础组件（element-plus / vant 封装）'] : []),
     '- `src/mocks/` — MSW mock（browser.ts / server.ts / handlers.ts）',
-    '- `.storybook/` — Storybook 配置（preview 已全局加载 MSW 与日/夜主题切换）',
+    '- `.claude/rules/` — 强制开发规范（清单见上）',
     '- `.env.development` / `.env.test` / `.env.production` — 多环境构建变量（`VITE_*` 前缀）',
     '',
     '## 关键约定',
     '',
-    '### 视图就近目录化与弹窗拆分',
-    '',
-    '- `features/<feature>/components/` 只放**跨视图复用**的组件；仅被单个视图使用的弹窗、抽屉等独立区块，拆分后就近放在视图自己的目录下。',
-    '- 简单视图保持 `views/` 下平铺单文件，这是默认形态；需要拆出弹窗等独立区块时（多个弹窗、单文件行数明显膨胀是典型信号）就地目录化：',
-    '',
-    '```',
-    'views/',
-    '  user-management/',
-    '    UserManagementView.vue   # 视图：列表 + 行操作编排 + 弹窗打开/刷新',
-    '    components/              # 页面私有组件（自治弹窗等）',
-    '      EditUserDialog.vue',
-    '    __tests__/               # 视图级测试',
-    '```',
-    '',
-    '- 拆分出的弹窗做成**自治组件**：自持表单状态与校验，直调 feature `api/` 原始接口；成功/失败的 toast 均在弹窗内完成；成功后 `emit(\'update:modelValue\', false)` 关闭自己并 `emit(\'saved\')` 通知视图刷新列表。',
-    '- ⚠️ feature 组合式函数若为每次调用独立实例（非 Pinia store），弹窗**不得**自行实例化它来调 mutation——列表刷新会打在弹窗自己的实例上，视图列表不会更新。',
-    '- 弹窗组件命名动词前置：`EditUserDialog.vue`、`AddUserDialog.vue`。',
-    '- 测试就近放置：视图级 spec 放 `views/<view-name>/__tests__/`；弹窗 spec 放其 `components/__tests__/`。',
-    '',
-    '### 图标使用',
-    '',
-    ...(dual
-      ? [
-          '- 图标一律使用图标库，禁止在 `.vue` 模板中内联 `<svg>` 自绘图标。',
-          '- 通用图标（双端均可用）：`@element-plus/icons-vue`，经 `<el-icon>` 渲染；移动端语义图标（如返回箭头）可用 vant 字体图标。',
-          '- 需要跨端的基础图标，封装到 `src/shared/components/platform/` 下的基础组件内统一处理。',
-          '- 其他图标场景使用所选图标库' +
-            (iconLibrary ? `（${ICON_LIBRARY_NAMES[iconLibrary]}）。` : '，按需自行安装。'),
-        ]
-      : [
-          '- 图标一律使用图标库，禁止在 `.vue` 模板中内联 `<svg>` 自绘图标。' +
-            (iconLibrary ? `本项目已预装 ${ICON_LIBRARY_NAMES[iconLibrary]}。` : ''),
-        ]),
-    '- 图标库确实没有对应图标时，允许使用图片资源（`src/**/assets`），并在代码注释中说明原因。',
-    '- 例外：`src/shared/components/ThemeToggle.vue` 为骨架自带基础组件，其内联 SVG 属豁免；新写业务代码不得效仿。',
-    '',
-  ]
-
-  if (dual) {
-    lines.push(
-      '### 容器自适应',
-      '',
-      '本项目采用“容器查询 (Container Queries)”作为组件自适应的核心机制，视口查询 (Media Queries) 仅保留用于页面骨架布局。',
-      '',
-      '- 组件内部严禁使用 `md:`、`lg:`、`xl:` 等视口断点修饰符。',
-      '- 需要响应式的 UI 组件必须拥有容器上下文：父容器添加 `@container`，组件内部使用 `@sm:`、`@md:` 等容器断点（@xs ~ @7xl）。',
-      '- 错误示例：`<div class="grid grid-cols-1 md:grid-cols-3">`',
-      '- 正确示例：`<div class="@container"><div class="grid grid-cols-1 @md:grid-cols-3">`',
-      '- 生成新组件时默认假设其需要自适应，主动为父容器添加 `@container`。',
-      '- 拒绝使用 `!important` 覆盖响应式样式；组件在不同布局位置有显著形态变化时，优先容器查询而非额外 props。',
-      '',
-      '### 基础组件（`src/shared/components/platform/`）',
-      '',
-      '- 基础组件命名为 `Button.vue`、`Input.vue`、`Dialog.vue` 等简单命名。',
-      '- 通过 `usePlatform()`（`src/shared/composables/usePlatform.ts`）判断 isDesktop / isMobile，分别渲染 element-plus / vant 组件；一方无类似组件则直接放弃该方。',
-      '- 基础组件 props 保持与 element-plus 一致；vant 参数差异在组件内部抹平。',
-      '- 新增基础组件的 props 命名不要用生僻字。',
-      '',
-      '### 统一封装（业务代码禁止绕过）',
-      '',
-      '- 确认弹窗：`useDialog()`（`src/shared/composables/useDialog.ts`），禁止直接使用 `ElMessageBox`、vant `showConfirmDialog`。',
-      '- 轻提示：`toast()`（`src/shared/utils/toast.ts`），禁止直接使用 `ElMessage`、vant `showToast`。',
-      '- 平台判断：`usePlatform()`。',
-      '- UI 组件一律优先使用 `src/shared/components/platform/` 下的基础组件；新增需求先扩展基础组件，不要在业务代码直接引入 element-plus / vant 的组件与函数式 API（ESLint `no-restricted-imports` 已强制拦截函数式 API）。',
-      ''
-    )
-  }
-
-  const darkModeLines = [
     '### 日间/夜间模式',
     '',
     '- Tailwind 配置 `darkMode: \'class\'`，主题类挂载在 `document.documentElement`。',
     '- 默认跟随系统偏好；手动切换后读取 `localStorage`。',
-    '- 统一通过 `themeStore.setTheme()` 或 `useTheme()` 切换主题。',
-  ]
-  if (uiLibraries.includes('element-plus')) {
-    darkModeLines.push(
-      '- Element Plus 的 `--el-*` 变量已由 `src/shared/styles/element-plus-theme.css` 映射到 theme.css 语义 token，随 `.dark` 自动切换，无需官方 css-vars 导入。'
-    )
-  }
-  if (uiLibraries.includes('ant-design-vue')) {
-    darkModeLines.push('- Ant Design Vue 4.x 为 cssinjs，暗色需在根节点用 `ConfigProvider` 配置 theme algorithm，骨架未内置，需自行接入。')
-  }
-  if (uiLibraries.includes('vant')) {
-    darkModeLines.push(
-      '- Vant 的 `--van-*` 变量已由 `src/shared/styles/vant-theme.css` 映射到 theme.css 语义 token，随 `.dark` 自动切换，无需 `ConfigProvider theme="dark"`。'
-    )
-  }
-  darkModeLines.push('')
-  lines.push(...darkModeLines)
-
-  lines.push(
+    '- 统一通过 `themeStore.setTheme()` 或 `useTheme()` 切换主题，不要直接操作 DOM。',
+    ...(uiLibraries.includes('element-plus')
+      ? ['- Element Plus 的 `--el-*` 变量已由 `src/shared/styles/element-plus-theme.css` 映射到 theme.css 语义 token，随 `.dark` 自动切换。']
+      : []),
+    ...(uiLibraries.includes('ant-design-vue')
+      ? ['- Ant Design Vue 4.x 为 cssinjs，暗色需在根节点用 `ConfigProvider` 配置 theme algorithm，骨架未内置，需自行接入。']
+      : []),
+    ...(uiLibraries.includes('vant')
+      ? ['- Vant 的 `--van-*` 变量已由 `src/shared/styles/vant-theme.css` 映射到 theme.css 语义 token，随 `.dark` 自动切换。']
+      : []),
+    '',
     '### MSW Mock',
     '',
-    '- 开发环境自动注册 MSW worker（main.ts 中 `enableMocking`）。',
-    '- REST handlers 放在 `src/mocks/handlers.ts`（骨架仅保留 `/api/health` 示例）。',
+    '- 开发环境自动注册 MSW worker（main.ts 中 `enableMocking`）；REST handlers 放在 `src/mocks/handlers.ts`（骨架仅保留 `/api/health` 示例）。',
     '- 测试环境在 `vitest.setup.ts` 中启用 `msw/node` server。',
-    '- Storybook 在 `.storybook/preview.ts` 中全局加载 MSW，story 内请求直接打到 mock。',
-    '- `public/mockServiceWorker.js` 由 `postinstall`（`msw init`）自动生成，必须存在。',
-    '',
-    '### Storybook',
-    '',
-    '- `npm run storybook` 启动组件开发环境（端口 6006）。',
-    '- preview 已全局加载 MSW worker 与日/夜主题切换 toolbar（顶部 Theme 开关），无需在单个 story 中重复处理。',
-    '- story 与组件就近放置：`<Component>.stories.ts` 与组件同目录。',
+    '- `public/mockServiceWorker.js` 由 `postinstall`（`msw init public/ --save`）自动生成，属公共生成文件：必须存在、禁止手动修改；mock 逻辑一律写在 handlers 中。',
     '',
     '### 多环境构建',
     '',
@@ -482,7 +417,6 @@ function generateAgentsMd(targetDir, { dual, uiLibraries, iconLibrary }) {
     '',
     '- 优先使用命名导出。',
     '- 异步操作必须有错误处理。',
-    '- 代码必须优雅。',
     '- CSS 优先使用 Tailwind 原子类，复杂效果再用组件内 `<style lang="scss" scoped>`。',
     '',
     '### SCSS 样式',
@@ -490,6 +424,33 @@ function generateAgentsMd(targetDir, { dual, uiLibraries, iconLibrary }) {
     '- 全局变量与 mixin 位于 `src/shared/styles/scss/`（variables.scss / mixins.scss），经 vite `additionalData` 自动注入，组件内直接使用，禁止手动 import。',
     '- 颜色禁止硬编码，统一使用 `rgb(var(--color-*))`（底层是 theme.css 的 CSS 变量），否则日间/夜间模式失效。',
     '- 注入文件中只允许定义变量与 mixin，禁止写产生 CSS 输出的规则。',
+    '',
+  ]
+
+  if (dual) {
+    lines.push(
+      '### 基础组件与统一封装（业务代码禁止绕过）',
+      '',
+      '- 确认弹窗：`useDialog()`（`src/shared/composables/useDialog.ts`），禁止直接使用 `ElMessageBox`、vant `showConfirmDialog`。',
+      '- 轻提示：`toast()`（`src/shared/utils/toast.ts`），禁止直接使用 `ElMessage`、vant `showToast`。',
+      '- 平台判断：`usePlatform()`（`src/shared/composables/usePlatform.ts`）；UI 组件一律优先使用 `src/shared/components/platform/` 下的基础组件（简单命名如 `Button.vue`，props 与 element-plus 对齐），新增需求先扩展基础组件。',
+      '- 业务代码禁止直接引入 element-plus / vant 的组件与函数式 API（ESLint `no-restricted-imports` 已强制拦截函数式 API）。',
+      '- 容器自适应遵循 `.claude/rules/container-design.md`：组件内部严禁 `md:` 等视口断点，响应式组件由父容器 `@container` + 容器断点实现。',
+      ''
+    )
+  }
+
+  lines.push(
+    '## 文档维护',
+    '',
+    '- 当 `package.json` 中的依赖（dependencies / devDependencies）发生变更时，及时更新 `README.md` 中的 packages 模块说明。',
+    '- 新增或修改 `.claude/rules/*.md` 时，同步更新本文件「强制规则」清单。',
+    '- README.md / AGENTS.md 等通用文档与代码保持同步：影响上手路径的变更（脚本、目录结构、环境变量、约定）须同步更新对应文档。',
+    '',
+    '## 领域文档',
+    '',
+    '- 单上下文（single-context）：根目录 `GLOSSARY.md` + `docs/adr/`，消费规则见 `docs/agents/domain.md`。',
+    '- 术语表与 ADR 在术语或决策实际确定时按需创建；尚不存在时静默继续，不要预生成空的 GLOSSARY.md 或 ADR 目录。',
     ''
   )
 

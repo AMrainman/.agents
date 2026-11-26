@@ -8,7 +8,13 @@ import '@/shared/styles/index.css'
 async function enableMocking() {
   if (!import.meta.env.DEV) return
   const { worker } = await import('@/mocks/browser')
-  await worker.start()
+  try {
+    await worker.start()
+  } catch (err) {
+    // Mock 是开发辅助能力：Worker 注册失败（常见原因：本地自签证书未被浏览器信任）只降级为
+    // 可诊断的警告，本次会话直接请求真实接口；不阻断应用启动导致白屏
+    console.warn('[MSW] Mock 服务启动失败，本次开发会话将直接请求真实接口。', err)
+  }
 }
 
 async function bootstrap() {
