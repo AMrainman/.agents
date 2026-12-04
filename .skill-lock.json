@@ -19,6 +19,17 @@
     "zed"
   ],
   "skills": {
+    "agent-browser": {
+      "commit": "90266338233d36efad9d037c989d7e70e67cb321",
+      "installedAt": "2026-12-04T06:12:46.941Z",
+      "pluginName": "agent-browser",
+      "skillFolderHash": "d75a393c9a371295c6d6be46c34938e76ef21184",
+      "skillPath": "skills/agent-browser/SKILL.md",
+      "source": "vercel-labs/agent-browser",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vercel-labs/agent-browser.git",
+      "updatedAt": "2026-12-04T06:12:46.941Z"
+    },
     "code-review": {
       "commit": "58af1d77d729302e277e034758973e42561a63f8",
       "installedAt": "2026-08-14T10:01:48.914Z",
