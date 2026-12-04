@@ -44,7 +44,6 @@ npx skills remove -g
 
 | Skill | 说明 |
 | --- | --- |
-| agnes-ai-generation | 调用 Agnes AI / Sapiens AI 生成文本、图片、视频 |
 | commit | 生成标准化 git commit message 并直接提交 |
 | create-vue | 创建 Vue 项目 |
 | kimi-webbridge | 控制真实浏览器进行网页交互 |
