@@ -133,6 +133,28 @@
       "sourceUrl": "https://github.com/hithink-tech/financial-api.git",
       "updatedAt": "2026-12-04T06:03:04.912Z"
     },
+    "hyperframes": {
+      "commit": "8a11df8e9621756b6dfb11f5ebcd5186d4f92842",
+      "installedAt": "2026-12-11T07:49:09.776Z",
+      "pluginName": "core-skills",
+      "skillFolderHash": "20419ad04596f04d19613fa821b6d5a76f554e6fd2d8214b9ca7872bb6d42e31",
+      "skillPath": "skills/hyperframes/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/heygen-com/hyperframes.git",
+      "updatedAt": "2026-12-11T07:49:09.776Z"
+    },
+    "hyperframes-cli": {
+      "commit": "8a11df8e9621756b6dfb11f5ebcd5186d4f92842",
+      "installedAt": "2026-12-11T07:50:16.437Z",
+      "pluginName": "core-skills",
+      "skillFolderHash": "65275c87ed1d03738eb9449a6a734df0ec66abbed502b3679857f5aaec04a6ad",
+      "skillPath": "skills/hyperframes-cli/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/heygen-com/hyperframes.git",
+      "updatedAt": "2026-12-11T07:50:16.437Z"
+    },
     "implement": {
       "commit": "58af1d77d729302e277e034758973e42561a63f8",
       "installedAt": "2026-08-14T10:01:48.921Z",
