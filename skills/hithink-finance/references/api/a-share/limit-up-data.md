@@ -8,7 +8,7 @@
 - [连板天梯](#special-data-limit-up-ladder)：`GET /api/a-share/special-data/limit-up-ladder`
 
 涨跌停与炸板数据提供 A 股涨停、跌停、炸板股票池与连板天梯能力，适合盘面复盘、短线情绪分析和连板梯队观察。
-返回统一响应信封 `ApiResponse`，业务错误经 `code` 字段表达，HTTP 状态码恒为 200。
+返回统一响应信封 `ApiResponse`，业务错误经 `code` 字段表达，账户秒限额或日限额触发时返回 HTTP 429，请按 `message` 提示调整请求。
 
 <a id="special-data-limit-up-pool--接口列表"></a>
 

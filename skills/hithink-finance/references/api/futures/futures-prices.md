@@ -90,7 +90,7 @@ GET /api/futures/prices/daily
 | `thscode` | string | 是 | — | 期货合约或期货商品指数完整同花顺代码。 |
 | `start` | long | 否 | — | 与 `end` 成对提供的正毫秒时间戳；两者均省略时查询最近 100 根。 |
 | `end` | long | 否 | — | 与 `start` 成对提供，且不早于 `start`。 |
-| `time_period` | enum | 否 | — | 端外仅允许 `day_1`；AI 客户端内可使用 `min_1`、`min_10`、`hour_1`、`day_1`、`week_1`、`month_1`、`quarter_1`、`year_1`。 |
+| `time_period` | enum | 否 | — | 端外仅允许 `day_1`；AI 客户端内可使用 `min_1`、`hour_1`、`day_1`、`week_1`、`month_1`、`quarter_1`、`year_1`。 |
 
 商品指数 K 线同样使用对应 `thscode`，例如 `850002.TI`。
 

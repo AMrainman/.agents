@@ -6,7 +6,7 @@
 - [按股票查询个股异动原因](#special-data-anomaly-analysis-stock)：`GET /api/a-share/special-data/anomaly-analysis-stock`
 
 个股异动原因提供当日 A 股异动解读查询能力，支持按异动标签过滤，也支持按股票代码批量查询。
-返回统一响应信封 `ApiResponse`，业务错误经 `code` 字段表达，HTTP 状态码恒为 200。
+返回统一响应信封 `ApiResponse`，业务错误经 `code` 字段表达，账户秒限额或日限额触发时返回 HTTP 429，请按 `message` 提示调整请求。
 
 <a id="special-data-anomaly-analysis-list--接口列表"></a>
 

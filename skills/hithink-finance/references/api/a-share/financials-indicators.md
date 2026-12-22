@@ -3,7 +3,7 @@
 [业务导航](README.md)
 
 财务指标数据模块返回单只 A 股在指定报告期下的五类指标数据。接口返回统一响应信封
-`ApiResponse`，业务错误经 `code` 字段表达，HTTP 状态码恒为 200。
+`ApiResponse`，业务错误经 `code` 字段表达，账户秒限额或日限额触发时返回 HTTP 429，请按 `message` 提示调整请求。
 
 - `report` 格式为 `yyyy-1`、`yyyy-2`、`yyyy-3`、`yyyy-4`，其中 `1` 一季报、`2` 中报、`3` 三季报、`4` 年报。
 - 指标项包含 `index_id` / `value`。`index_id` 使用下方表格列出的接口契约字段名，`value` 为数据源原始数值字符串；上游缺失时返回 `null`。
@@ -147,5 +147,5 @@ curl 'https://fuyao.aicubes.cn/api/a-share/financials/indicators?thscode=300033.
 |---|---|---|
 | 缺少 `thscode` 或 `report` | `1001` | 必填参数缺失。 |
 | `report` 格式非法 | `1002` | 必须匹配 `yyyy-1`、`yyyy-2`、`yyyy-3`、`yyyy-4`。 |
-| 上游服务超时 | `5002` | Arsenal 财务指标数据源超时。 |
-| 上游服务不可用 | `5003` | Arsenal 财务指标数据源返回异常或非 0 状态码。 |
+| 数据源超时 | `5002` | 数据源响应超时，请稍后重试。 |
+| 数据源不可用 | `5003` | 数据源暂时不可用，请稍后重试。 |

@@ -8,7 +8,7 @@
 - [个股排名走势](#special-data-hot-stock-rank-trend)：`GET /api/a-share/special-data/hot-stock-rank-trend`
 
 同花顺热榜提供 A 股热度排名飙升榜、热股榜单、历史热股排行与个股排名走势。
-返回统一响应信封 `ApiResponse`，业务错误经 `code` 字段表达，HTTP 状态码恒为 200。
+返回统一响应信封 `ApiResponse`，业务错误经 `code` 字段表达，账户秒限额或日限额触发时返回 HTTP 429，请按 `message` 提示调整请求。
 
 <a id="special-data-skyrocket-list--接口列表"></a>
 

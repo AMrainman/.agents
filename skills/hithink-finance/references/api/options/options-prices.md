@@ -88,13 +88,13 @@ GET /api/options/prices/daily
 | `thscode` | string | 是 | — | 期权合约完整同花顺代码。 |
 | `start` | long | 否 | — | 与 `end` 成对提供的正毫秒时间戳；两者均省略时查询最近 100 根。 |
 | `end` | long | 否 | — | 与 `start` 成对提供的正毫秒时间戳，且不早于 `start`。 |
-| `time_period` | enum | 否 | — | 端外仅允许 `day_1`；AI 客户端内可使用 `min_1`、`min_10`、`hour_1`、`day_1`、`week_1`、`month_1`、`quarter_1`、`year_1`。 |
+| `time_period` | enum | 否 | — | 端外仅允许 `day_1`；AI 客户端内可使用 `min_1`、`hour_1`、`day_1`、`week_1`、`month_1`、`quarter_1`、`year_1`。 |
 
 <a id="prices-daily--请求示例"></a>
 ### 请求示例
 
 ```bash
-curl 'https://fuyao.aicubes.cn/api/options/prices/daily?thscode=IO2601-C-4000.CFE' \
+curl 'https://fuyao.aicubes.cn/api/options/prices/daily?thscode=IO2701-C-4000.CFE' \
   -H 'X-api-key: <your-api-key>'
 ```
 
@@ -107,18 +107,19 @@ curl 'https://fuyao.aicubes.cn/api/options/prices/daily?thscode=IO2601-C-4000.CF
   "message": "success",
   "request_id": "request-id",
   "data": {
-    "timestamp": 1789036800000,
-    "thscode": "IO2601-C-4000.CFE",
+    "timestamp": 1797419000000,
+    "thscode": "IO2701-C-4000.CFE",
     "interval": "1d",
     "item": [
       {
-        "timestamp": 1788950400000,
-        "open_price": 34.8,
-        "high_price": 36.1,
-        "low_price": 34.2,
-        "close_price": 35.2,
-        "volume": 120,
-        "turnover": 422400
+        "timestamp": 1797350400000,
+        "open_price": 53.2,
+        "high_price": 68.2,
+        "low_price": 49.2,
+        "close_price": 59.4,
+        "volume": 3894,
+        "turnover": 22840260,
+        "open_interest": 4663
       }
     ]
   }
@@ -133,4 +134,4 @@ curl 'https://fuyao.aicubes.cn/api/options/prices/daily?thscode=IO2601-C-4000.CF
 | `timestamp` | long | 数据时间，毫秒时间戳。 |
 | `thscode` | string | 期权合约代码。 |
 | `interval` | string | 实际返回的 K 线周期；端外调用固定为 `day_1`。 |
-| `item[]` | array | 日 K 列表；每项含可空的 `timestamp`、`open_price`、`high_price`、`low_price`、`close_price`、`volume`、`turnover`。 |
+| `item[]` | array | 日 K 列表；每项含可空的 `timestamp`、`open_price`、`high_price`、`low_price`、`close_price`、`volume`、`turnover`、`open_interest`。 |

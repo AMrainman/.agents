@@ -7,7 +7,7 @@
 - [批量历史 K 线](#prices-historical-batch)：`GET /api/a-share/prices/historical-batch`
 
 价格数据模块，提供 A 股行情快照与历史 K 线序列。
-所有接口均返回统一响应信封 `ApiResponse`，业务错误经 `code` 字段表达，HTTP 状态码恒为 200。
+所有接口均返回统一响应信封 `ApiResponse`，业务错误经 `code` 字段表达，账户秒限额或日限额触发时返回 HTTP 429，请按 `message` 提示调整请求。
 
 - 价格类字段为原始货币计价，A 股恒为 `CNY`。
 
