@@ -4,13 +4,14 @@
 
 - [基金净值](#performance-nav)：`GET /api/fund/performance/nav`
 - [基金最新净值快照](#performance-nav-snapshot)：`GET /api/fund/performance/nav-snapshot`
+- [基金净值波动](#performance-nav-volatility)：`GET /api/fund/performance/nav-volatility`
 - [基金区间收益](#performance-returns)：`GET /api/fund/performance/returns`
 - [基金历史业绩指标](#performance-indicators-historical)：`GET /api/fund/performance/indicators-historical`
 - [基金最大回撤](#performance-drawdowns)：`GET /api/fund/performance/drawdowns`
 
 - 本页接口返回统一 `ApiResponse` 信封；响应中的时间戳采用毫秒级 Unix 时间戳，时区按 `Asia/Shanghai`。
 - `thscode` 是基金唯一标识，必须保留市场后缀。收益率、占比和回撤字段为百分数原值。
-- 区间收益、最大回撤和最新净值快照支持每批 1 至 20 只。用英文逗号分隔完整代码，按首次出现的请求顺序返回有数据的基金，重复代码只计一次查询。批次全未知返回 `3001`，查询成功但全批无可用数据返回 `3002`。
+- 区间收益、最大回撤、最新净值快照和净值波动支持每批 1 至 20 只。用英文逗号分隔完整代码，按首次出现的请求顺序返回有数据的基金，重复代码只计一次查询。批次全未知返回 `3001`，查询成功但全批无可用数据返回 `3002`。
 
 <a id="performance-nav"></a>
 <a id="performance-nav--基金净值"></a>
@@ -84,7 +85,7 @@ curl 'https://fuyao.aicubes.cn/api/fund/performance/nav?thscode=510300.SH&range=
 GET /api/fund/performance/nav-snapshot
 ```
 
-批量查询上游已写入的最新单位净值与复权净值。更新期间，快照与历史净值序列末值可能短暂不同。需要净值日期时请查询[基金净值](#performance-nav--基金净值)。
+批量查询上游已写入的最新单位净值、复权净值、净值日期和日涨幅。`nav_date` 与 `chg_pct_date` 均为数据所属日的上海时区零点毫秒时间戳，两者相互独立；缺少日期时省略对应日期字段并保留有效净值，只有日期或涨幅而无有效净值不构成有效行。需要历史净值序列时请查询[基金净值](#performance-nav--基金净值)。
 
 <a id="performance-nav-snapshot--请求参数"></a>
 ### 请求参数
@@ -114,7 +115,10 @@ curl 'https://fuyao.aicubes.cn/api/fund/performance/nav-snapshot?thscodes=510300
       {
         "thscode": "510300.SH",
         "unit_nav": 4.1015,
-        "adj_nav": 4.3217
+        "adj_nav": 4.3217,
+        "nav_date": 1797523200000,
+        "chg_pct": 0.69,
+        "chg_pct_date": 1797523200000
       },
       {
         "thscode": "158001.SZ",
@@ -129,13 +133,77 @@ curl 'https://fuyao.aicubes.cn/api/fund/performance/nav-snapshot?thscodes=510300
 <a id="performance-nav-snapshot--返回字段"></a>
 ### 返回字段
 
-`data` 只有 `item`，快照省略净值日期和时间戳。两项净值均以四位小数返回，缺值省略。
+`data` 只有 `item`，快照不返回顶层 `timestamp`。两项净值均以四位小数返回；日期或涨幅缺失时省略对应字段，不影响有效净值返回。
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `thscode` | string | 带市场后缀的完整基金代码。 |
-| `unit_nav` | number | 单位净值。 |
-| `adj_nav` | number | 复权净值。 |
+| `unit_nav` | number | 单位净值，四位小数；缺值省略。 |
+| `adj_nav` | number | 复权净值，四位小数；缺值省略。 |
+| `nav_date` | long | 净值所属日期，毫秒级 Unix 时间戳（上海时区零点）；缺失时省略。 |
+| `chg_pct` | number | 日涨幅百分数原值，例如 `0.69` 表示 `0.69%`；缺失时省略。 |
+| `chg_pct_date` | long | 日涨幅所属日期，毫秒级 Unix 时间戳（上海时区零点）；缺失时省略。 |
+
+<a id="performance-nav-volatility"></a>
+
+<a id="performance-nav-volatility--基金净值波动"></a>
+## 基金净值波动
+
+```text
+GET /api/fund/performance/nav-volatility
+```
+
+批量查询上游最新净值波动指标 `rsi`。`rsi` 为上游表格原值，采用 0 至 1 比例、四位小数，例如 `0.6589`；与历史业绩指标接口的 `rsi_pct` 百分数口径（例如 `65.89`）相差 100 倍，服务不做本地换算。响应不带顶层 `timestamp`。
+
+<a id="performance-nav-volatility--请求参数"></a>
+### 请求参数
+
+| 参数 | 类型 | 必需 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `thscodes` | string | 是 | — | 1 至 20 个完整基金代码，用英文逗号分隔。 |
+
+缺少参数返回 `1001`，同时提供隐藏的 `thscode` 与 `thscodes` 返回 `1004`。格式错误返回 `1002`，超过 20 个输入代码返回 `1003`，全部代码未知返回 `3001`，查询成功但全批无有效值返回 `3002`。
+
+<a id="performance-nav-volatility--请求示例"></a>
+### 请求示例
+
+```bash
+curl 'https://fuyao.aicubes.cn/api/fund/performance/nav-volatility?thscodes=510300.SH%2C158001.SZ' \
+  -H 'X-api-key: <your-api-key>'
+```
+
+<a id="performance-nav-volatility--响应示例"></a>
+### 响应示例
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "request_id": "example-request-id",
+  "data": {
+    "item": [
+      {
+        "thscode": "510300.SH",
+        "rsi": 0.6589
+      },
+      {
+        "thscode": "158001.SZ",
+        "rsi": 0.4504
+      }
+    ]
+  }
+}
+```
+
+<a id="performance-nav-volatility--返回字段"></a>
+### 返回字段
+
+`data` 只有 `item`，无顶层 `timestamp`。`data.item[]` 字段：
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `thscode` | string | 带市场后缀的完整基金代码。 |
+| `rsi` | number | 净值波动 RSI 上游原值，0 至 1 比例、四位小数；与历史 `rsi_pct` 百分数口径不同，无有效值时不输出该基金。 |
 
 <a id="performance-returns"></a>
 

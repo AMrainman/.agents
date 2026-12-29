@@ -43,7 +43,9 @@ curl 'https://fuyao.aicubes.cn/api/fund/profile/detail?thscode=025480.OF' \
         "unit_nav": 1.2345,
         "manager_info": [],
         "trade_rule": [],
-        "rate_info": []
+        "rate_info": [],
+        "main_index_thscode": "000300.SH",
+        "main_index_name": "沪深300"
       }
     ]
   }
@@ -68,5 +70,7 @@ curl 'https://fuyao.aicubes.cn/api/fund/profile/detail?thscode=025480.OF' \
 | `manager_info` | array | 基金经理引用，包含经理 ID、姓名、任职收益、任职天数与起止时间。 |
 | `trade_rule` | array | 交易规则，包含标题、展示时间与毫秒时间戳。 |
 | `rate_info` | array | 费率信息，包含费率类型、收费模式、条件、标准费率与优惠费率。 |
+| `main_index_thscode` | string \| null | 占比最大的跟踪指数同花顺标准代码，保留上游原值；跟踪指数请使用本字段与 `main_index_name`。 |
+| `main_index_name` | string \| null | 占比最大的跟踪指数行情名称，保留上游原值。 |
 
 通用参数与错误码参见[基金 API 总览](README.md)。
